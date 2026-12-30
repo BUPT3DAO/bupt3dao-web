@@ -55,6 +55,16 @@ export function useCampusSession(
   const minimumBlock = useRef<bigint | undefined>(undefined);
   const readOnlyRef = useRef(readOnly);
   readOnlyRef.current = readOnly;
+  // A map may remount after returning from a visit. Never replay an old receipt.
+  useEffect(() => {
+    if (!effect) return;
+    if (readOnly) {
+      setEffect(null);
+      return;
+    }
+    const timer = window.setTimeout(() => setEffect(null), 5000);
+    return () => window.clearTimeout(timer);
+  }, [effect, readOnly]);
   const alive = useCallback(
     () => mounted.current && getToken() === token.current,
     [],

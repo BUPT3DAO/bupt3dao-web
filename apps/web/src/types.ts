@@ -237,6 +237,32 @@ export interface PageResult<T> {
 export interface CommentPage extends PageResult<Comment> {
   has_more: boolean;
 }
+export type CampusMember = Pick<UserBrief, 'address' | 'nickname' | 'avatar_url'>;
+export interface CampusCard extends CampusMember {
+  main_level: number;
+  library_level: number;
+  badges: number;
+  contributed: string;
+  block_number: number;
+  published_at: string;
+  rank: number;
+  stamped: boolean;
+}
+export interface CampusBoard extends PageResult<CampusCard> {
+  mine: CampusCard | null;
+  week: string;
+}
+export interface CampusLetter {
+  sender: CampusMember;
+  landmark: import('@/lib/campus-scene').LandmarkId;
+  sent_at: string;
+  can_visit: boolean;
+}
+export interface CampusMailbox extends PageResult<CampusLetter> {
+  sent_this_week: number;
+  week: string;
+}
+
 export interface GameConfig {
   enabled: boolean;
   chain_id: number;

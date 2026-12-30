@@ -10,6 +10,8 @@ sqlalchemy>=2.0,<3.0
 # 钱包登录（EIP-4361 消息构造 + 签名恢复）
 eth-account>=0.11,<1.0
 eth-utils>=4.0,<6.0
+eth-abi>=5,<7
+httpx>=0.28,<1.0
 
 # 登录态签发
 pyjwt>=2.9,<3.0

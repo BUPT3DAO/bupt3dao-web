@@ -1,0 +1,425 @@
+.post-nav button,
+:where(.post-panel) button:where(:not(.btn)) {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+.post-nav,
+.post-nav button,
+.post-line,
+.post-actions,
+.post-search,
+.post-sender,
+.campus-post-list button,
+.campus-post-list button > span:last-child,
+.post-route li > button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.post-nav {
+  background: #faf9f0;
+  border-bottom: 1px solid #d4d9c9;
+  gap: clamp(12px, 3.4vw, 64px);
+  padding: 0 24px;
+}
+.post-nav button {
+  color: #566853;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 16px 2px 13px;
+  border-bottom: 3px solid transparent;
+}
+.post-nav button[aria-pressed='true'],
+.post-nav button:hover {
+  border-color: #286147;
+  color: #144733;
+}
+.post-nav small {
+  background: #e2eadb;
+  color: #295340;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font: 600 12px monospace;
+}
+.post-nav button:disabled,
+.post-panel button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.post-panel {
+  font-size: 14px;
+  line-height: 1.55;
+  gap: 16px;
+  overflow-wrap: anywhere;
+}
+.post-panel h2 {
+  font:
+    700 26px/1.3 'Songti SC',
+    'STSong',
+    serif;
+  margin: 0 0 5px;
+}
+.post-panel p,
+.post-panel small,
+.post-pager {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--muted);
+  margin: 0;
+}
+.post-panel [role='alert'] {
+  color: var(--danger, #c24a42);
+}
+.post-panel [role='status'] {
+  color: var(--accent);
+}
+.post-panel .text-link:hover,
+.campus-map-refresh .text-link:hover {
+  text-decoration: underline;
+  color: var(--accent);
+}
+.post-line {
+  justify-content: space-between;
+}
+.post-ticket,
+.post-book {
+  display: grid;
+  gap: 12px;
+  background: #edf1e4;
+  border: 1px solid #d7dfcd;
+  color: #214f3e;
+  border-radius: 10px;
+  padding: 18px;
+}
+.post-ticket strong {
+  font-size: 16px;
+}
+.post-ticket p,
+.post-ticket small,
+.post-book p,
+.post-book small {
+  color: #486052;
+}
+.post-actions {
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+.post-actions button,
+.post-ticket button,
+.post-book button {
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 34px;
+}
+.post-ticket button:not(.post-primary):hover {
+  text-decoration: underline;
+}
+.post-ticket button.post-primary,
+.post-book button.post-primary {
+  background: #215743;
+  color: #fffef2;
+  padding: 10px 14px;
+  border-radius: 7px;
+  min-height: 40px;
+}
+.post-ticket button.post-primary:hover:not(:disabled),
+.post-book button.post-primary:hover:not(:disabled) {
+  background: #143f32;
+}
+.post-search {
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+.post-search input {
+  min-width: 0;
+  flex: 1;
+  color: inherit;
+  border: 0;
+  background: transparent;
+  padding: 6px 2px;
+}
+.post-search button {
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  min-height: 30px;
+}
+.campus-post-list,
+.post-route {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.campus-post-list li,
+.post-route li {
+  border-top: 1px solid var(--border);
+}
+.campus-post-list li:first-child {
+  border-top: none;
+}
+.campus-post-list button:focus-visible,
+.post-route button:focus-visible,
+.post-nav button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.campus-dashboard .campus-map-wrap {
+  scroll-margin-top: 76px;
+}
+.campus-post-list button,
+.post-route li > button {
+  width: 100%;
+  padding: 14px 0;
+  text-align: left;
+}
+.campus-post-list button:not(:disabled):hover,
+.post-route button:hover {
+  color: var(--accent);
+}
+.campus-post-list button:disabled {
+  opacity: 1;
+}
+.campus-post-list button > span:last-child,
+.post-route li > button span {
+  font-size: 12px;
+  color: var(--accent);
+  gap: 1px;
+  margin-left: auto;
+  white-space: nowrap;
+}
+.campus-post-list button:disabled > span:last-child {
+  color: var(--muted);
+}
+.post-rank,
+.post-route b {
+  font: 600 13px monospace;
+  min-width: 22px;
+  color: var(--muted);
+}
+.post-rank {
+  max-width: 23%;
+}
+.post-sender,
+.post-sender > div,
+.campus-post-list button > div {
+  min-width: 0;
+}
+.post-sender .avatar {
+  flex-shrink: 0;
+}
+.post-sender strong,
+.campus-post-list strong,
+.post-sender small,
+.campus-post-list small {
+  display: block;
+}
+.campus-post-list strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.campus-post-list small {
+  font-size: 11px;
+}
+.post-visit .post-line {
+  justify-content: flex-start;
+  gap: 15px;
+}
+.post-wait {
+  display: grid;
+  place-items: center;
+  min-height: 320px;
+  color: #344538;
+}
+.campus-scene-toolbar > div:first-child {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.post-book {
+  background: #faf6e9;
+  border-color: #e4dbc7;
+  padding: 18px 15px;
+  border-top: 5px solid transparent;
+  background-image:
+    linear-gradient(#faf6e9, #faf6e9),
+    repeating-linear-gradient(
+      120deg,
+      #b24c3d 0 10px,
+      #faf6e9 10px 16px,
+      #2b6558 16px 26px,
+      #faf6e9 26px 32px
+    );
+  background-origin: padding-box, border-box;
+  background-clip: padding-box, border-box;
+}
+.post-book b {
+  font:
+    700 21px 'Songti SC',
+    serif;
+  letter-spacing: 0.12em;
+}
+.post-book .post-line span {
+  font: 600 13px monospace;
+  letter-spacing: 0.1em;
+}
+.post-collection {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 6px 0 10px;
+  text-align: center;
+}
+.post-collection small {
+  display: block;
+  margin-top: 8px;
+  font-size: 11px;
+}
+.post-stamp {
+  --paper: #d3e3ce;
+  --ink: #376048;
+  display: inline-grid;
+  position: relative;
+  vertical-align: middle;
+  width: 100%;
+  max-width: 104px;
+  aspect-ratio: 0.92;
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+.post-stamp[data-site='library'],
+.post-stamp[data-site='sculpture'] {
+  --paper: #eddbc9;
+  --ink: #a35839;
+}
+.post-stamp[data-site='main'],
+.post-stamp[data-site='lab'] {
+  --paper: #dde1f0;
+  --ink: #60568f;
+}
+.post-stamp > span {
+  background: var(--paper) center / 86% auto no-repeat;
+  outline: 1px solid var(--ink);
+  outline-offset: -7px;
+  mask:
+    linear-gradient(black, black) center/calc(100% - 8px) calc(100% - 8px)
+      no-repeat,
+    radial-gradient(
+        circle at 3px 3px,
+        transparent 2px,
+        black 2.5px
+      ) -3px -3px/10px
+      10px round;
+}
+.post-stamp.is-inked {
+  opacity: 1;
+  filter: none;
+}
+.post-stamp i {
+  color: #af4032;
+  background: #fcf7e6e3;
+  transform: rotate(-18deg);
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 32%;
+  aspect-ratio: 1;
+  bottom: 2px;
+  right: -3px;
+  border-radius: 50%;
+  border: 3px double currentColor;
+}
+.post-stamp i:before {
+  content: '';
+  width: 112%;
+  height: 19%;
+  position: absolute;
+  left: -111%;
+  border-block: 1px solid;
+}
+.post-stamp i svg {
+  width: 90%;
+  height: 90%;
+}
+.post-visit .post-stamp,
+.post-ticket > .post-stamp {
+  width: 74px;
+  flex-shrink: 0;
+  opacity: 1;
+  filter: none;
+}
+.campus-post-list .post-stamp {
+  width: 45px;
+  flex-shrink: 0;
+}
+.campus-post-list .post-stamp i {
+  width: 18px;
+  height: 18px;
+}
+.post-route li:last-child {
+  padding-top: 16px;
+}
+.post-route li:last-child b {
+  display: inline-block;
+  margin-right: 9px;
+}
+.post-route li p,
+.post-route .post-actions {
+  margin: 8px 0 0 31px;
+}
+@media (min-width: 1001px) {
+  .campus-v2 .campus-dashboard:not([data-section='home']) {
+    grid-template-columns: minmax(0, 1.8fr) minmax(342px, 0.9fr);
+  }
+  .campus-v2 .campus-dashboard:not([data-section='home']) .campus-map-wrap {
+    align-self: start;
+  }
+}
+@media (max-width: 1000px) {
+  .campus-dashboard:not([data-section='home']) .post-panel {
+    grid-row: 1;
+  }
+  .campus-dashboard:not([data-section='home']) .campus-map-wrap {
+    border-top: 1px solid #d4d9c9;
+  }
+}
+@media (max-width: 680px) {
+  .post-nav {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr 1.15fr 1fr;
+    padding: 0 5px;
+    gap: 0;
+  }
+  .post-nav button {
+    font-size: 12px;
+    justify-content: center;
+    gap: 3px;
+    padding: 13px 0 10px;
+  }
+  .post-nav button svg {
+    display: none;
+  }
+  .post-nav small {
+    padding: 1px 3px;
+    font-size: 10px;
+  }
+  .post-search input {
+    font-size: 16px;
+  }
+  .post-panel h2 {
+    font-size: 23px;
+  }
+  .post-collection {
+    max-width: 360px;
+    justify-self: center;
+    width: 100%;
+  }
+}
+@media (max-width: 360px) {
+  .post-nav small {
+    display: none;
+  }
+}
