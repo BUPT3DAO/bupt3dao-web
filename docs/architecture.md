@@ -145,6 +145,8 @@ get_current_user   Bearer JWT → User；未登录/失效/已封禁分别 401、
 | `event_changes` | 活动变更版本 | 按活动和递增 id 记录已发布活动变更，支持撤回后重新发布判断 |
 | `profile_details` | 资料扩展 | 主键即 `user_id`；入学年份、学院、专业、学校、个人链接（JSON，最多 5 条） |
 | `user_moderation` | 封禁状态 | 主键即 `user_id` |
+| `campus_cards` | 主动发布的校园展示快照 | 链与合约、成员联合主键。累计贡献按补零的十进制字符串保存，避免大整数排序损失精度 |
+| `campus_postmarks` | 来访邮戳 | 链与合约、收件人、发件人、北京时间周一联合主键。收回名片后保留来信 |
 | `featured_members` | 成员风采 | 主键即 `user_id`，带 `sort_order` |
 | `admin_users` | 后台添加的管理员 | 主键即 `address`，按地址与 `users` 关联 |
 | `site_config` | 站点级配置 | 单行表，固定主键 `SITE_CONFIG_ID = 1`；放首页公告正文（Markdown）与社区群二维码地址 |

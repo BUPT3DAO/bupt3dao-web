@@ -1,7 +1,7 @@
 'use client';
 
 import { LANDMARKS, type LandmarkId } from '@/lib/campus-scene';
-import type { CampusPlayer } from '@/lib/campus';
+import type { CampusBuildings } from '@/lib/campus-scene';
 
 type Location = LandmarkId;
 const LOCATIONS = LANDMARKS.map((item) => ({
@@ -87,7 +87,7 @@ export function ClassicCampusMap({
 }: {
   selected: Location;
   onSelect: (location: Location) => void;
-  player: CampusPlayer | null;
+  player: CampusBuildings | null;
   completedRounds: bigint;
 }) {
   return (

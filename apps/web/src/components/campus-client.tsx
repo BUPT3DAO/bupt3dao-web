@@ -1,10 +1,14 @@
 'use client';
 import Link from 'next/link';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useWallet } from '@/components/wallet-provider';
 import { ApiError, api } from '@/lib/api';
 import { explainCampusError, type EnabledGame } from '@/lib/campus-chain';
-import { isMobileVisitor, type LandmarkId } from '@/lib/campus-scene';
+import { isBusy, isMobileVisitor, type LandmarkId } from '@/lib/campus-scene';
+import { displayName } from '@/lib/format';
+import { CampusNavigation, PostPanel } from './campus/post-office';
+import { usePostOffice } from './campus/use-post-office';
+import { useCampusWeek, useStampBook } from './campus/use-stamp-book';
 import { CampusMapView } from './campus/map-view';
 import { CampusControlPanel } from './campus/control-panel';
 import { useCampusSession } from './campus/use-campus-session';
@@ -22,65 +26,161 @@ function CampusSession({
   invalidate: (cause: unknown) => void;
 }) {
   const [selected, setSelected] = useState<LandmarkId>('sculpture');
+  const [guestSelection, setGuestSelection] = useState<LandmarkId>('plaza');
   const [focusVersion, setFocusVersion] = useState(0);
-  const select = useCallback((id: LandmarkId) => {
-    setSelected(id);
-    setFocusVersion((n) => n + 1);
-  }, []);
+  const mapWrap = useRef<HTMLDivElement>(null);
+  const week = useCampusWeek();
+  const office = usePostOffice(user.address, week, readOnly, invalidate);
+  const isHome = office.page.tab === 'home';
+  const visiting = !!office.page.visit;
   const { connect } = useWallet();
   const session = useCampusSession(
     config,
     user.address as `0x${string}`,
-    readOnly,
+    readOnly || !isHome,
     invalidate,
   );
+  const player = session.snapshot?.player;
+  const book = useStampBook(
+    [config.chain_id, config.contract_address, user.address]
+      .join(':')
+      .toLowerCase(),
+    week,
+    player?.contributed,
+    office.sent,
+  );
+  const { explore } = book;
+  const select = useCallback(
+    (id: LandmarkId) => {
+      if (visiting) setGuestSelection(id);
+      else {
+        setSelected(id);
+        explore(id);
+      }
+      setFocusVersion((n) => n + 1);
+    },
+    [visiting, explore],
+  );
+  const home = (id?: LandmarkId) => {
+    office.tab('home');
+    if (id) {
+      setSelected(id);
+      setFocusVersion((n) => n + 1);
+    }
+  };
+  const guest = office.guest;
+  const showMap = (id: LandmarkId) => {
+    select(id);
+    if (window.matchMedia('(max-width: 1000px)').matches) {
+      mapWrap.current?.scrollIntoView({ block: 'start' });
+    }
+  };
+  const locked = !!session.hash || isBusy(session.phase);
+  const tab = office.tab;
+  useEffect(() => {
+    // A saved transaction may be recovered on the same load as an invitation.
+    if (locked && !isHome) tab('home');
+  }, [locked, isHome, tab]);
   return (
     <div className="campus-session campus-v2">
       <div className="campus-topline">
         <span>BASE SEPOLIA · 测试网</span>
         <div>
           <span className="campus-online-dot" />
-          {readOnly
-            ? '校园浏览'
-            : session.wallet.address?.toLowerCase() ===
-                user.address.toLowerCase()
-              ? '钱包已连接'
-              : '连接钱包即可建设'}
+          {visiting
+            ? '参观模式 · 只读'
+            : readOnly
+              ? '校园浏览'
+              : session.wallet.address?.toLowerCase() ===
+                  user.address.toLowerCase()
+                ? '钱包已连接'
+                : '连接钱包即可建设'}
         </div>
       </div>
-      <div className="campus-dashboard">
-        <div className="campus-map-wrap">
+      <CampusNavigation
+        office={office}
+        locked={locked}
+        count={book.count}
+        onChange={office.tab}
+      />
+      <div
+        className="campus-dashboard"
+        data-section={visiting ? 'visit' : office.page.tab}
+      >
+        <div className="campus-map-wrap" ref={mapWrap}>
           <div className="campus-map-refresh">
-            <span>每一分钟同步链上状态</span>
-            <button
-              className="text-link"
-              disabled={session.loading}
-              onClick={session.refresh}
-            >
-              刷新链上状态 ↻
-            </button>
+            {visiting ? (
+              <>
+                <span>校园名片 · 不会操作对方的钱包</span>
+                <button
+                  className="text-link"
+                  disabled={!!office.writing}
+                  onClick={() => home()}
+                >
+                  回到我的邮园 ↗
+                </button>
+              </>
+            ) : (
+              <>
+                <span>每一分钟同步链上状态</span>
+                <button
+                  className="text-link"
+                  disabled={session.loading}
+                  onClick={session.refresh}
+                >
+                  刷新链上状态 ↻
+                </button>
+              </>
+            )}
           </div>
-          <CampusMapView
-            player={session.snapshot?.player ?? null}
-            completedRounds={
-              session.snapshot ? session.snapshot.world.round - 1n : 0n
-            }
+          {visiting && !guest ? (
+            <div className="post-wait" role="status">
+              {office.loading ? '正在打开校园名片…' : '当前无法参观这座校园。'}
+            </div>
+          ) : (
+            <CampusMapView
+              player={
+                guest
+                  ? {
+                      mainLevel: guest.main_level,
+                      libraryLevel: guest.library_level,
+                    }
+                  : (player ?? null)
+              }
+              guestName={guest ? displayName(guest) : undefined}
+              completedRounds={
+                session.snapshot ? session.snapshot.world.round - 1n : 0n
+              }
+              selected={visiting ? guestSelection : selected}
+              onSelect={select}
+              focusVersion={focusVersion}
+              effect={isHome ? session.effect : null}
+            />
+          )}
+        </div>
+        {isHome ? (
+          <CampusControlPanel
+            session={session}
             selected={selected}
             onSelect={select}
-            focusVersion={focusVersion}
-            effect={session.effect}
+            readOnly={readOnly}
+            address={user.address}
+            nickname={user.nickname}
+            config={config}
+            connect={connect}
           />
-        </div>
-        <CampusControlPanel
-          session={session}
-          selected={selected}
-          onSelect={select}
-          readOnly={readOnly}
-          address={user.address}
-          nickname={user.nickname}
-          config={config}
-          connect={connect}
-        />
+        ) : (
+          <PostPanel
+            office={office}
+            book={book}
+            user={user}
+            readOnly={readOnly}
+            player={player}
+            selected={visiting ? guestSelection : selected}
+            home={home}
+            focus={showMap}
+          />
+        )}
       </div>
     </div>
   );
@@ -153,11 +253,11 @@ export function CampusClient() {
     <div className="campus-page campus-play">
       <div className="campus-play-heading">
         <div>
-          <span className="eyebrow">YOUR ONCHAIN CAMPUS / CHAPTER 02</span>
+          <span className="eyebrow">YOUR ONCHAIN CAMPUS / CHAPTER 03</span>
           <h1>
-            一座校园，慢慢生长<span className="heading-dot">.</span>
+            到同学的邮园串个门<span className="heading-dot">.</span>
           </h1>
-          <p>在熟悉的地标间探索，用每次建设，让邮园更明亮。</p>
+          <p>建设自己的校园，沿本周路线集邮，也给朋友留一枚来访邮戳。</p>
         </div>
         <Link className="text-link" href="/game/learn">
           玩法与地图指南 →

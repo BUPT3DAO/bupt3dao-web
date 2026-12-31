@@ -107,8 +107,16 @@ Authorization: Bearer <token>
 | --- | --- | --- | --- |
 | GET | `/api/game/status` | 公开 | 只返回 `{"enabled": boolean}`；导航仅在开放时显示；`no-store` |
 | GET | `/api/game/config` | 登录且未封禁 | 返回 `enabled`、`chain_id`、启用后才返回的 `contract_address`、`rpc_url`、区块浏览器与测试币指引；`private, no-store` |
+| GET | `/api/game/cards` | 活跃成员 | 共建榜，支持 `q` 匹配昵称片段或完整地址，返回 `items,total,mine,week`。并列排名在搜索、分页前计算 |
+| GET | `/api/game/cards/{address}` | 活跃成员 | 只读名片，未开放、已收回或园主被封禁时返回 404 |
+| PUT | `/api/game/card` | 活跃成员 | 无请求体。服务端按登录地址核对链上进度并发布或更新本人名片。未加入或并发冲突 409，15 秒内重复同步 429，RPC 不可用 503 |
+| DELETE | `/api/game/card` | 活跃成员 | 幂等收回本人名片，保留已送达的邮戳 |
+| PUT | `/api/game/cards/{address}/postmark` | 活跃成员 | 请求体 `{"landmark":"main"}`，还可选 `library`、`plaza`、`sculpture`、`lab`。给自己留戳返回 400，每周每对发件人与园主只记录第一枚 |
+| GET | `/api/game/postmarks` | 活跃成员 | 本人信箱，返回 `items,total,week,sent_this_week`。每封含 `sender,landmark,sent_at,can_visit`，不显示被封禁的来访者 |
 
-个人建筑、资源、公共项目和通行证**不保存在本站数据库**，由浏览器直接读取链上合约。成员通过钱包在 Base Sepolia 发送 `join()`、`collect()`、`upgrade(0|1)` 和 `contribute(amount)` 交易；官网不托管私钥、不收取报名费或游戏币。链上数据本身公开，即使网站要求登录，仍可以通过区块浏览器直接查看；登录限制只约束本站界面与配置接口。
+以上名片、榜单和信箱接口要求游戏已开启且成员登录、未封禁。关闭后返回 404，未登录返回 401，封禁返回 403。成功写入返回 204，成功响应均为 `private, no-store`。列表用 `offset`（默认 0）和 `limit`（默认 8，上限 30）分页。`week` 为北京时间周一的 YYYY-MM-DD。名片返回昵称、头像、地址、`main_level,library_level,badges,contributed,block_number,published_at,rank,stamped`。累计贡献是十进制字符串，时间带时区，`stamped` 表示当前查看者本周已给该校园留戳。
+
+个人进度由浏览器直接读取公开合约，网站只保存成员自愿发布的展示快照和来访记录。成员通过钱包在 Base Sepolia 发送 `join()`、`collect()`、`upgrade(0|1)` 和 `contribute(amount)` 交易。官网不托管私钥，名片与邮戳不产生链上交易。收回名片不会改变区块浏览器上可查的公开数据。
 
 ## 站点配置 `site`
 

@@ -4,6 +4,10 @@ import type {
   Article,
   ArticlePayload,
   ArticleSummary,
+  CampusBoard,
+  CampusCard,
+  CampusLetter,
+  CampusMailbox,
   Challenge,
   Comment,
   CommentPage,
@@ -230,6 +234,23 @@ export const api = {
 
   gameConfig: (signal?: AbortSignal) =>
     request<GameConfig>('/game/config', { signal, cache: 'no-store' }),
+
+  campusBoard: (q: string, offset: number, signal: AbortSignal) =>
+    request<CampusBoard>(`/game/cards?q=${encodeURIComponent(q)}&offset=${offset}`, {
+      signal, cache: 'no-store',
+    }),
+  campusCard: (address: string, signal: AbortSignal) =>
+    request<CampusCard>(`/game/cards/${encodeURIComponent(address)}`, { signal, cache: 'no-store' }),
+  publishCampus: (signal: AbortSignal) =>
+    request<void>('/game/card', { method: 'PUT', signal, cache: 'no-store' }),
+  withdrawCampus: (signal: AbortSignal) =>
+    request<void>('/game/card', { method: 'DELETE', signal, cache: 'no-store' }),
+  campusMail: (offset: number, signal: AbortSignal) =>
+    request<CampusMailbox>(`/game/postmarks?offset=${offset}`, { signal, cache: 'no-store' }),
+  sendPostmark: (address: string, landmark: CampusLetter['landmark'], signal: AbortSignal) =>
+    request<void>(`/game/cards/${encodeURIComponent(address)}/postmark`, {
+      method: 'PUT', signal, cache: 'no-store', body: JSON.stringify({ landmark }),
+    }),
 
   verify: (message: string, signature: string) =>
     request<TokenResponse>('/auth/verify', {

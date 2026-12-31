@@ -33,7 +33,7 @@ export default function GamePage() {
       <div className="campus-intro-grid">
         <article className="card campus-intro-card"><span>01 / EXPLORE</span><h2>一张熟悉又新鲜的地图</h2><p>西土城主楼、沙河图书馆、时光广场与大龙邮票石雕，组成一座风格化微缩校园。外校伙伴也能从故事里认识北邮。</p></article>
         <article className="card campus-intro-card"><span>02 / BUILD</span><h2>升级自己的校园</h2><p>从知识与算力出发，逐步升级建筑。每个钱包有独立的建设进度，离开后再回来，成长仍保留在链上。</p></article>
-        <article className="card campus-intro-card"><span>03 / TOGETHER</span><h2>与成员一起点亮邮园</h2><p>把资源投入全体成员的公共项目，解锁新的广场景观。贡献、完成轮次和个人成就都可以验证。</p></article>
+        <article className="card campus-intro-card"><span>03 / TOGETHER</span><h2>去同学的校园串门</h2><p>和伙伴一起点亮广场，在共建榜发布校园名片。走访每周地标，给朋友留一枚邮戳，带走一张纪念明信片。</p></article>
       </div>
       <CampusPublicPreview />
       <p className="campus-disclaimer">这是供社区学习的测试网游戏。地图将真实地标和虚构玩法结合；游戏资源没有货币用途。</p>

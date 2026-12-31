@@ -13,7 +13,7 @@ import {
   type LandmarkId,
   type TimePreference,
 } from '@/lib/campus-scene';
-import type { CampusPlayer } from '@/lib/campus';
+import type { CampusBuildings } from '@/lib/campus-scene';
 
 const PixiMap = dynamic(() => import('./pixi-map'), {
   ssr: false,
@@ -46,8 +46,10 @@ export function CampusMapView({
   focusVersion = 0,
   effect = null,
   preview = false,
+  guestName,
 }: {
-  player: CampusPlayer | null;
+  player: CampusBuildings | null;
+  guestName?: string;
   completedRounds: bigint;
   selected: LandmarkId;
   onSelect: (id: LandmarkId) => void;
@@ -145,9 +147,17 @@ export function CampusMapView({
     >
       <div className="campus-scene-toolbar">
         <div>
-          <span className="eyebrow">POST CAMPUS / MINIATURE 02</span>
+          <span className="eyebrow">
+            {guestName
+              ? 'POST CAMPUS / VISITING'
+              : 'POST CAMPUS / MINIATURE 03'}
+          </span>
           <strong>
-            {preview ? '校园预览 · 示例场景' : '在这里，让校园慢慢生长。'}
+            {preview
+              ? '校园预览 · 示例场景'
+              : guestName
+                ? '正在参观 ' + guestName + ' 的邮园'
+                : '在这里，让校园慢慢生长。'}
           </strong>
         </div>
         <div className="campus-map-settings">

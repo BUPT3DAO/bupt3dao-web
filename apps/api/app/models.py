@@ -1,6 +1,16 @@
 from datetime import datetime, timezone
 
-from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, Index, String, Text, UniqueConstraint
+from sqlalchemy import (
+    JSON,
+    BigInteger,
+    Boolean,
+    DateTime,
+    ForeignKey,
+    Index,
+    String,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.config import settings
@@ -376,6 +386,46 @@ class Notification(Base):
     actor: Mapped[User] = relationship(foreign_keys=[actor_id])
     post: Mapped[Post] = relationship()
     comment: Mapped[Comment] = relationship()
+
+
+class CampusCard(Base):
+    """自愿开放的校园名片。只保存已核验的展示字段。"""
+
+    __tablename__ = "campus_cards"
+    __table_args__ = (Index("ix_campus_board", "campus", "contributed", "user_id"),)
+
+    campus: Mapped[str] = mapped_column(String(80), primary_key=True)
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    main_level: Mapped[int]
+    library_level: Mapped[int]
+    badges: Mapped[int]
+    # Left-padded uint256 so ordering stays exact in both SQLite and PostgreSQL.
+    contributed: Mapped[str] = mapped_column(String(78))
+    block_number: Mapped[int] = mapped_column(BigInteger)
+    published_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class CampusPostmark(Base):
+    """一对成员每周最多一枚来访邮戳。撤回名片不会清空历史收件。"""
+
+    __tablename__ = "campus_postmarks"
+    __table_args__ = (
+        Index("ix_campus_mail", "campus", "recipient_id", "sent_at"),
+        Index("ix_campus_sent", "campus", "sender_id", "week"),
+    )
+
+    campus: Mapped[str] = mapped_column(String(80), primary_key=True)
+    recipient_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    sender_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    week: Mapped[str] = mapped_column(String(10), primary_key=True)
+    landmark: Mapped[str] = mapped_column(String(16))
+    sent_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
 class LotteryCampaign(Base):

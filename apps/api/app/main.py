@@ -12,6 +12,7 @@ from app.routers import (
     admin,
     articles,
     auth,
+    campus,
     events,
     game,
     inbox,
@@ -50,6 +51,7 @@ api.include_router(members.router)
 api.include_router(articles.router)
 api.include_router(events.router)
 api.include_router(game.router)
+api.include_router(campus.router)
 api.include_router(site.router)
 api.include_router(admin.router)
 api.include_router(events.admin_router)

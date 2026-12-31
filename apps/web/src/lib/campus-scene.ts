@@ -16,8 +16,9 @@ export type CampusSnapshot = {
   gas: bigint;
   block: bigint;
 };
+export type CampusBuildings = Pick<CampusPlayer, 'mainLevel' | 'libraryLevel'>;
 export type CampusViewModel = {
-  player: CampusPlayer | null;
+  player: CampusBuildings | null;
   completedRounds: bigint;
   selected: LandmarkId;
   daylight: Daylight;
@@ -85,7 +86,7 @@ export const LANDMARKS: ReadonlyArray<{
   },
 ];
 
-export function buildingLevel(id: LandmarkId, player: CampusPlayer | null) {
+export function buildingLevel(id: LandmarkId, player: CampusBuildings | null) {
   return Math.min(
     5,
     Math.max(
